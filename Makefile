@@ -10,7 +10,7 @@ setup:
 
 check:
 	@test -d $(VENV) || $(MAKE) setup
-	$(VENV)/bin/python -c "from common.llm import get_client, get_model; print('llm-playground ok:', get_model())"
+	$(VENV)/bin/python 00-setup/check_setup.py
 
 clean:
 	rm -rf $(VENV)
