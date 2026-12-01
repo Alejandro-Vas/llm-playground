@@ -41,6 +41,14 @@ def read_env_file() -> dict[str, str] | None:
     return env
 
 
+def model_installed(names: set[str], model: str) -> bool:
+    if model in names:
+        return True
+    if ":" in model:
+        return False
+    return model in {name.split(":")[0] for name in names}
+
+
 def finish() -> int:
     print()
     if results and all(results):
@@ -95,7 +103,7 @@ def main() -> int:
     if server_ok:
         names = {m.get("name") for m in models}
         for label, model in (("LLM_MODEL", llm_model), ("EMBED_MODEL", embed_model)):
-            report(f"модель {label} = {model} установлена", model in names, f"ollama pull {model}")
+            report(f"модель {label} = {model} установлена", model_installed(names, model), f"ollama pull {model}")
 
     return finish()
 
