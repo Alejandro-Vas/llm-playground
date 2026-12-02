@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | 00 | `00-setup` | Окружение: venv, Ollama, первый запрос | 1. Говорим с LLM | ✅ |
 | 01 | `01-llm-basics` | Токены, контекст-окно, метрики ответа | 1 | ✅ |
-| 02 | `02-prompting` | system/user, few-shot, CoT, версионирование промптов | 1 | 📦 |
+| 02 | `02-prompting` | system/user, few-shot, CoT, версионирование промптов | 1 | 🔨 |
 | 03 | `03-structured-output` | JSON, Pydantic, function calling | 1 | 📦 |
 | 04 | `04-streaming` | SSE, токены «в клиент» | 1 | 📦 |
 | 05 | `05-embeddings` | Эмбеддинги, косинус, «почему RAG работает» | 2. Прикладные проекты | 📦 |

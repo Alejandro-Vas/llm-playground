@@ -1,4 +1,7 @@
-"""Копирует README репо в data/docs/ — RAG живёт на самом репозитории (dogfooding).
+"""Копирует README репо в data/repo_docs/ — dogfooding-корпус отдельно от основного.
+
+Основной корпус поиска (data/docs/) — учебные авто-доки, чтобы RAG искал
+по ним. README репо лежат рядом, но в индекс не попадают.
 
 Запуск из корня репо:
     .venv/bin/python 06-rag/sync_docs.py
@@ -8,7 +11,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEST = ROOT / "06-rag" / "data" / "docs"
+DEST = ROOT / "06-rag" / "data" / "repo_docs"
 
 # (источник, имя в corpus) — имена без цифр, чтобы было понятно, откуда чанк
 SOURCES = [

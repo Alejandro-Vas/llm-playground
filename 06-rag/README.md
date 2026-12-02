@@ -1,6 +1,7 @@
-# Модуль 06 — RAG: пайплайн на самом репозитории
+# Модуль 06 — RAG: пайплайн на своём корпусе
 
-🎯 Флагманский проект. «Dogfooding»: RAG отвечает по докам этого же репо.
+🎯 Флагманский проект. Корпус — учебные справки по маркам авто:
+вопрос → retrieve → ответ с цитатами.
 
 ## Теория
 
@@ -44,14 +45,34 @@ query → embed → retrieve (top-k) → контекст + вопрос → gen
 | `rag/generator.py` | ответ по контексту с цитатами [1][2] |
 | `rag/pipeline.py` | сборка индекса (кэш) |
 | `demo.py` | вопрос → ответ; `--repl`, `--hybrid`, `--top-k` |
-| `sync_docs.py` | копирование README репо в `data/docs/` |
-| `data/docs/` | корпус; `colleague-note.md` — намеренная «мина» для модуля 11 |
+| `rag_server.py` | FastAPI: `/ask` — retrieve + SSE-стрим ответа, `/rebuild` — пересборка индекса |
+| `rag_client.html` | браузер: найденные чанки со score + ответ токенами (как в модуле 04) |
+| `sync_docs.py` | копирование README репо в `data/repo_docs/` (в индекс не попадают) |
+| `data/docs/` | корпус поиска: справки по маркам авто + `colleague-note.md` («мина» для модуля 11) |
 
 ## Запуск
 
 ```bash
 .venv/bin/python 06-rag/sync_docs.py
-.venv/bin/python 06-rag/demo.py "что за модуль 09"
-.venv/bin/python 06-rag/demo.py "зачем нужен RAG" --hybrid
+.venv/bin/python 06-rag/demo.py "какое масло лить в Camry"
+.venv/bin/python 06-rag/demo.py "слабые места Tiguan" --hybrid
 .venv/bin/python 06-rag/demo.py --repl
 ```
+
+## Веб-морда для экспериментов
+
+```bash
+cd 06-rag && ../.venv/bin/uvicorn rag_server:app --port 8010
+# в браузере открыть rag_client.html
+```
+
+На странице видно весь пайплайн: найденные чанки со score и источником,
+`top_k`, переключатель hybrid, кнопка «пересобрать индекс» (удобно для
+задания про чанкование) и ответ, который печатается токенами (SSE).
+Порт 8010 — 8000 занят модулем 04.
+
+Индекс пересобирается сам: если файл в `data/docs/` новее
+`vector_store.faiss`, сборка произойдёт при следующем вопросе
+(`/health` покажет `stale: true` до этого). Кнопка «пересобрать индекс»
+и `POST /rebuild` — принудительная пересборка. Правки кода Python
+подхватываются только рестартом: `uvicorn ... --reload`.

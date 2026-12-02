@@ -1,8 +1,8 @@
 """RAG-демо: вопрос → retrieve → ответ с источниками.
 
 Запуск из корня репо:
-    .venv/bin/python 06-rag/demo.py "что за модуль 09"
-    .venv/bin/python 06-rag/demo.py "зачем нужен RAG" --hybrid
+    .venv/bin/python 06-rag/demo.py "слабые места BMW"
+    .venv/bin/python 06-rag/demo.py "слабые места BMW" --hybrid
     .venv/bin/python 06-rag/demo.py --repl
 """
 

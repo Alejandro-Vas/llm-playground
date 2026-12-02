@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- Модуль 06: браузер видит retrieve (найденные чанки) и стрим ответа LLM.
+     Сервер должен работать: cd 06-rag && ../.venv/bin/uvicorn rag_server:app --port 8010 -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>RAG: retrieve → ответ</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; }
+    #answer { white-space: pre-wrap; border: 1px solid #ccc; padding: 1rem; min-height: 80px; }
+    #count { color: #666; font-size: 0.85rem; }
+    .row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+    .row input[type="number"] { width: 70px; }
+    #srv { font-size: 0.85rem; }
+    #sources { color: #666; font-size: 0.8rem; }
+    .chunk { border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; }
+    .chunk-head { font-size: 0.8rem; color: #666; margin-bottom: 0.25rem; }
+    .chunk-head .score { font-variant-numeric: tabular-nums; color: #2a7d2a; }
+    .chunk-body { white-space: pre-wrap; font-size: 0.9rem; }
+    #chunks { min-height: 40px; }
+    #chunks:empty::before { content: "здесь появятся найденные чанки"; color: #999; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>RAG: retrieve → ответ с цитатами</h1>
+  <label>
+    <input id="query" size="70" value="слабые места BMW">
+  </label>
+  <button id="go">старт</button>
+  <div class="row">
+    <span>top_k</span>
+    <input id="topk" type="number" min="1" max="20" step="1" value="3">
+    <label><input id="hybrid" type="checkbox"> hybrid (vectors + BM25)</label>
+  </div>
+  <p id="count">—</p>
+  <div class="row">
+    <span id="srv">сервер: …</span>
+    <button id="rebuild">пересобрать индекс</button>
+  </div>
+  <div id="sources"></div>
+
+  <h2>найдено</h2>
+  <div id="chunks"></div>
+
+  <h2>ответ</h2>
+  <div id="answer"></div>
+
+  <script>
+    const answer = document.getElementById("answer");
+    const chunks = document.getElementById("chunks");
+    const count = document.getElementById("count");
+    const btn = document.getElementById("go");
+    const topk = document.getElementById("topk");
+    const hybrid = document.getElementById("hybrid");
+    const srv = document.getElementById("srv");
+    const sources = document.getElementById("sources");
+    const rebuildBtn = document.getElementById("rebuild");
+    const API = "http://localhost:8010";
+    let es = null;
+
+    // --- статус сервера: лёгкий GET /health ---
+    async function checkHealth() {
+      try {
+        const t0 = performance.now();
+        const r = await fetch(`${API}/health`, { cache: "no-store" });
+        const d = await r.json();
+        if (d.chunks) {
+          srv.textContent = `сервер: ok (${Math.round(performance.now() - t0)} мс, чанков: ${d.chunks})`;
+          sources.textContent = `источники: ${d.sources.join(", ")}`;
+        } else {
+          srv.textContent = `сервер: ok — ${d.index}`;
+          sources.textContent = "";
+        }
+        srv.style.color = "#2a7d2a";
+        return true;
+      } catch {
+        srv.textContent = "сервер: нет — запусти: cd 06-rag && ../.venv/bin/uvicorn rag_server:app --port 8010";
+        srv.style.color = "#b00020";
+        return false;
+      }
+    }
+    checkHealth();
+
+    // --- пересборка индекса (после правок chunking/sync_docs) ---
+    rebuildBtn.onclick = async () => {
+      rebuildBtn.disabled = true;
+      srv.textContent = "пересборка индекса…";
+      srv.style.color = "#666";
+      try {
+        const r = await fetch(`${API}/rebuild`, { method: "POST" });
+        const d = await r.json();
+        srv.textContent = `индекс пересобран: ${d.chunks} чанков`;
+        srv.style.color = "#2a7d2a";
+        checkHealth();
+      } catch {
+        srv.textContent = "пересборка не удалась (лог: 06-rag/server.log)";
+        srv.style.color = "#b00020";
+      }
+      rebuildBtn.disabled = false;
+    };
+
+    function setRunning(running) {
+      btn.textContent = running ? "стоп" : "старт";
+    }
+
+    function finish(text) {
+      if (es) es.close();
+      es = null;
+      setRunning(false);
+      if (text) count.textContent = text;
+    }
+
+    function renderChunks(list) {
+      chunks.replaceChildren();
+      list.forEach((c, i) => {
+        const box = document.createElement("div");
+        box.className = "chunk";
+        const head = document.createElement("div");
+        head.className = "chunk-head";
+        const score = document.createElement("span");
+        score.className = "score";
+        score.textContent = c.score.toFixed(3);
+        head.append(`[${i + 1}] ${c.source} · `, score);
+        const body = document.createElement("div");
+        body.className = "chunk-body";
+        body.textContent = c.text; // textContent: чанк — это данные, не HTML
+        box.append(head, body);
+        chunks.append(box);
+      });
+    }
+
+    btn.onclick = () => {
+      if (es) { finish("остановлено (стоп)"); return; }
+
+      answer.textContent = "";
+      renderChunks([]);
+      let tokens = 0;
+      let tFirst = null;
+      setRunning(true);
+      count.textContent = "поиск по индексу…";
+
+      const t0 = performance.now();
+      const params = new URLSearchParams({
+        query: document.getElementById("query").value,
+        top_k: topk.value,
+        hybrid: hybrid.checked ? "true" : "false",
+      });
+      es = new EventSource(`${API}/ask?${params}`);
+
+      es.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.done) {
+          const secs = (performance.now() - t0) / 1000;
+          const ttft = tFirst ? ` · первый токен ${(tFirst / 1000).toFixed(2)} с` : "";
+          count.textContent = `${tokens} токенов · ${secs.toFixed(2)} с всего${ttft}`;
+          finish();
+          return;
+        }
+        if (msg.retrieved) {
+          renderChunks(msg.retrieved);
+          count.textContent = `найдено ${msg.retrieved.length} чанков, жду первый токен…`;
+          return;
+        }
+        if (msg.token) {
+          if (tFirst === null) tFirst = performance.now() - t0;
+          answer.textContent += msg.token;
+          count.textContent = `${++tokens} токенов (по чанкам)`;
+        }
+      };
+      // стрим оборвался (сервер/сеть): закрываем сами, иначе EventSource переподключится
+      es.onerror = () => { finish("ошибка / стрим закрыт"); checkHealth(); };
+    };
+  </script>
+</body>
+</html>

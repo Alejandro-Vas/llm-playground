@@ -55,14 +55,17 @@ class Retriever:
 
     def retrieve(self, query: str, top_k: int = 3, hybrid: bool = False) -> list[dict]:
         """Запрос → top-k чанков со score и источником."""
-        all_scores = np.array([s for s, _ in self.store.search(query, len(self.chunks))])
+        # FAISS отдаёт (score, index) в порядке убывания score — раскладываем
+        # по исходным индексам чанков, иначе argsort ниже сортирует позиции выдачи
+        vec = np.zeros(len(self.chunks), dtype="float32")
+        for score, idx in self.store.search(query, len(self.chunks)):
+            vec[idx] = score
         if not hybrid:
-            scores = all_scores
-            ranked = np.argsort(-scores)[:top_k]
+            scores = vec
         else:
             bm25 = bm25_scores(query, self.chunks)
-            scores = 0.5 * normalize(all_scores) + 0.5 * normalize(bm25)
-            ranked = np.argsort(-scores)[:top_k]
+            scores = 0.5 * normalize(vec) + 0.5 * normalize(bm25)
+        ranked = np.argsort(-scores)[:top_k]
         return [
             {
                 "text": self.chunks[i],
