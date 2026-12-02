@@ -21,16 +21,29 @@
   ДО и ПОСЛЕ каждого вызова. Без бюджета сошедший агент упрётся
   в счет, а не в потолок.
 
+### Что мерить: ответ / модель / железо
+- **Ответ (каждый запрос):** TTFT — сколько ждёшь первый символ
+  (&gt;3с = холодный старт); tok/s — скорость *машины*; токены
+  prompt/completion — деньги и бюджет контекста; $ — по цене модели.
+- **Модель (Ollama `/api/ps`):** загружена ли; сколько RAM;
+  квантование (Q4_K_M — почему RAM меньше «честной»);
+  `context_length`; **keep_alive** — счётчик до выгрузки из RAM.
+- **Железо:** RAM total/used (лезет ли модель + KV-кэш — правило
+  модуля 09); CPU-нагрузка. GPU% на Apple Silicon по API не
+  отдаётся — практичный сигнал: tok/s (~30 = GPU/Metal, &lt;5 = CPU).
+
 ## Файлы
 
 | Файл | Что это |
 | --- | --- |
 | `01_tracing.py` | спаны, дерево вызовов, JSON-отчёт за сессию |
 | `02_retries_budget.py` | exponential backoff + token-budget (на flaky-моке, без LLM) |
+| `03_metrics_dashboard.py` | **дашборд** (FastAPI, :8020): тестовая генерация TTFT/tok/s/$, состояние модели (Ollama /api/ps), железо (RAM/CPU) |
 
 ## Запуск
 
 ```bash
 .venv/bin/python 12-observability/01_tracing.py
 .venv/bin/python 12-observability/02_retries_budget.py
+.venv/bin/python 12-observability/03_metrics_dashboard.py   # дашборд: http://localhost:8020
 ```

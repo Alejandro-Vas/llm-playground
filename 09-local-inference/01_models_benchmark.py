@@ -30,9 +30,10 @@ SPEED_PROMPT = "Перечисли 10 самых известных учёных
 
 
 def available_models(client) -> list[str]:
+    # Точное совпадение: qwen2.5:7b на диске не означает, что есть qwen2.5:1b —
+    # это разные модели (разные размеры), не теги одной.
     names = {m.id for m in client.models.list().data}
-    bases = {n.split(":")[0] for n in names}
-    return [m for m in MODELS if m in names or m.split(":")[0] in bases]
+    return [m for m in MODELS if m in names]
 
 
 def quality_score(client, model: str) -> str:
