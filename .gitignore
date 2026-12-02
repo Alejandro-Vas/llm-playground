@@ -12,5 +12,10 @@ __pycache__/
 node_modules/
 dist/
 
+# Артефакты сборки/запусков
+06-rag/data/vector_store.faiss*
+05-embeddings/neighbors.png
+12-observability/traces/
+
 # OS
 .DS_Store

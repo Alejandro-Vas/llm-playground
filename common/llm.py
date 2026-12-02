@@ -24,3 +24,7 @@ def get_client() -> OpenAI:
 
 def get_model() -> str:
     return os.environ.get("LLM_MODEL", "qwen2.5:7b")
+
+
+def get_embed_model() -> str:
+    return os.environ.get("EMBED_MODEL", "nomic-embed-text")

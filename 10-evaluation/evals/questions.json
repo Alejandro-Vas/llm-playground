@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "question": "Для чего нужен репозиторий llm-playground?",
+    "answer": "Учебный репозиторий по работе с нейросетями и LLM, запускается локально",
+    "keywords": ["учеб", "llm"]
+  },
+  {
+    "id": 2,
+    "question": "На какой LLM-модели построен курс?",
+    "answer": "qwen2.5:7b (эмбеддинги — nomic-embed-text)",
+    "keywords": ["qwen"]
+  },
+  {
+    "id": 3,
+    "question": "Что рассматривает модуль 04-streaming?",
+    "answer": "SSE, токены в клиент, стриминг",
+    "keywords": ["sse", "токен"]
+  },
+  {
+    "id": 4,
+    "question": "О чём модуль 06-rag?",
+    "answer": "Полный RAG-пайплайн, гоняем на самом репозитории",
+    "keywords": ["rag"]
+  },
+  {
+    "id": 5,
+    "question": "Что делает команда make setup?",
+    "answer": "Создаёт venv (python3.12) и ставит зависимости",
+    "keywords": ["venv", "зависимости"]
+  },
+  {
+    "id": 6,
+    "question": "За что отвечает фабрика в common/llm.py?",
+    "answer": "Фабрика клиента: источник и модель берутся из .env (LLM_BASE_URL)",
+    "keywords": ["фабрика", "env"]
+  },
+  {
+    "id": 7,
+    "question": "Какая модель эмбеддингов используется в курсе?",
+    "answer": "nomic-embed-text",
+    "keywords": ["nomic"]
+  },
+  {
+    "id": 8,
+    "question": "Что входит в модуль 01-llm-basics?",
+    "answer": "Токены, контекст-окно, метрики ответа",
+    "keywords": ["токен", "контекст"]
+  },
+  {
+    "id": 9,
+    "question": "О чём модуль 08-mcp?",
+    "answer": "Свой MCP-сервер на TypeScript + минимальный клиент без SDK",
+    "keywords": ["mcp", "typescript"]
+  },
+  {
+    "id": 10,
+    "question": "Зачем нужна переменная LLM_BASE_URL?",
+    "answer": "Источник LLM задаётся в .env: переключение на API-провайдера одной строкой",
+    "keywords": ["base_url", "провайдер"]
+  }
+]

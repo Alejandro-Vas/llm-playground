@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Модуль 04: браузер получает токены LLM через SSE.
+     Сервер должен работать: cd 04-streaming && ../.venv/bin/uvicorn sse_server:app --port 8000 -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>SSE-клиент: токены в клиент</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; }
+    #out { white-space: pre-wrap; border: 1px solid #ccc; padding: 1rem; min-height: 80px; }
+    #count { color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>SSE: токены в клиент</h1>
+  <label>
+    prompt
+    <input id="prompt" size="48" value="Расскажи короткую шутку про JavaScript-разработчика">
+  </label>
+  <button id="go">старт</button>
+  <p id="count">0 токенов</p>
+  <div id="out"></div>
+
+  <script>
+    const out = document.getElementById("out");
+    const count = document.getElementById("count");
+    let es = null;
+
+    document.getElementById("go").onclick = () => {
+      if (es) es.close();
+      out.textContent = "";
+      let tokens = 0;
+
+      // EventSource: только GET + query string, автопереподключение, без библиотек
+      const params = new URLSearchParams({ prompt: document.getElementById("prompt").value });
+      es = new EventSource(`http://localhost:8000/stream?${params}`);
+
+      es.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.done) { es.close(); return; }
+        out.textContent += msg.token; // токены дочищаются в DOM на лету
+        count.textContent = `${++tokens} токенов`;
+      };
+      es.onerror = () => { count.textContent = "ошибка / стрим закрыт"; es.close(); };
+    };
+  </script>
+</body>
+</html>
