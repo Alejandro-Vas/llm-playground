@@ -8,5 +8,5 @@
     "esModuleInterop": true,
     "outDir": "dist"
   },
-  "include": ["server", "client"]
+  "include": ["server.ts", "client.ts"]
 }

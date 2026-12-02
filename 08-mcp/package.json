@@ -4,12 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "server": "tsx server/src/server.ts",
-    "client": "tsx client/src/client.ts"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "zod": "^3.25.0"
+    "server": "tsx server.ts",
+    "client": "tsx client.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

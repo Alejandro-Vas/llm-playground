@@ -39,16 +39,28 @@ Handshake: `initialize` → сервер отвечает capabilities
 
 | Файл | Что это |
 | --- | --- |
-| `server/src/server.ts` | MCP-сервер: 3 тула (search_docs, calculator, current_date) |
-| `client/src/client.ts` | минимальный клиент **без SDK**: сырые JSON-RPC-кадры по stdio |
+| `server.ts` | MCP-сервер без SDK: ~40 строк — протокол с нуля (stdio + JSON-строки). 2 тула: calculator, current_date |
+| `client.ts` | интерактивный клиент (REPL): поднимает сервер, сессия живёт, команды из терминала |
+| `llm_repl.py` | **полный цикл**: ты → модель → клиент → MCP-сервер → модель → ты (Python = сам MCP-клиент) |
 | `package.json`, `tsconfig.json` | зависимости и скрипты |
 
 ## Запуск
 
 ```bash
 npm install
-npm run client   # клиент поднимает сервер и читает протокол
+npm run client   # интерактивный клиент: команды из терминала (list / calc / raw)
+
+# Полный цикл с моделью (нужен Ollama) — «2 * 8» через MCP-сервер:
+.venv/bin/python 08-mcp/llm_repl.py
+
+# Ручной режим: постоянный сервер в отдельном терминале,
+# кадры можно вводить руками:
+npm run server
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
 ```
+
+Протокольные строки помечены тегом `[mcp]` (→ запрос, ← ответ), чтобы
+было видно, где «говорит» протокол, а где модель.
 
 ## Подключение к OpenCode (opencode.jsonc)
 
@@ -62,3 +74,5 @@ npm run client   # клиент поднимает сервер и читает 
 ```
 
 После рестарта сессии тулы из `tools/list` доступны в живой сессии.
+(Протокол тот же — SDK-сервер не обязателен: OpenCode говорит с любым
+MCP-сервером по stdio.)
