@@ -9,39 +9,133 @@
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; }
     #out { white-space: pre-wrap; border: 1px solid #ccc; padding: 1rem; min-height: 80px; }
     #count { color: #666; font-size: 0.85rem; }
+    .temp-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+    .temp-row input[type="range"] { width: 240px; }
+    #temp-val { font-variant-numeric: tabular-nums; color: #666; min-width: 2.5ch; }
+    .srv-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <h1>SSE: токены в клиент</h1>
   <label>
-    prompt
-    <input id="prompt" size="48" value="Расскажи короткую шутку про JavaScript-разработчика">
+    <input id="prompt" size="70" value="Расскажи короткую шутку про JavaScript-разработчика">
   </label>
   <button id="go">старт</button>
+  <div class="temp-row">
+    <span>temperature</span>
+    <input id="temp" type="range" min="0" max="2" step="0.1" value="0.7">
+    <span id="temp-val">0.7</span>
+  </div>
+  <div class="temp-row">
+    <span>max_tokens</span>
+    <input id="maxtok" type="number" min="50" max="4000" step="50" value="2000" style="width: 90px;">
+    <span style="color: #666;">(лимит ответа; контекст модели ≈ 4096)</span>
+  </div>
   <p id="count">0 токенов</p>
+  <div class="srv-row">
+    <span id="srv">сервер: …</span>
+    <button id="restart">перезапуск сервера</button>
+  </div>
   <div id="out"></div>
 
   <script>
     const out = document.getElementById("out");
     const count = document.getElementById("count");
+    const btn = document.getElementById("go");
+    const temp = document.getElementById("temp");
+    const tempVal = document.getElementById("temp-val");
+    const maxTok = document.getElementById("maxtok");
+    const srv = document.getElementById("srv");
+    const restartBtn = document.getElementById("restart");
+    temp.oninput = () => (tempVal.textContent = temp.value); // живой индикатор
     let es = null;
 
-    document.getElementById("go").onclick = () => {
+    // --- статус сервера: лёгкий GET /health без LLM ---
+    async function checkHealth() {
+      try {
+        const t0 = performance.now();
+        const r = await fetch("http://localhost:8000/health", { cache: "no-store" });
+        const d = await r.json();
+        srv.textContent = `сервер: ok (${Math.round(performance.now() - t0)} мс, ollama: ${d.ollama})`;
+        srv.style.color = "#2a7d2a";
+        return true;
+      } catch {
+        srv.textContent = "сервер: нет — запусти: cd 04-streaming && ../.venv/bin/uvicorn sse_server:app --port 8000";
+        srv.style.color = "#b00020";
+        return false;
+      }
+    }
+    checkHealth(); // при открытии страницы
+
+    // --- перезапуск: сервер сам себя «рожает» заново (POST /restart) ---
+    restartBtn.onclick = async () => {
+      restartBtn.disabled = true;
+      srv.textContent = "перезапуск…";
+      srv.style.color = "#666";
+      await fetch("http://localhost:8000/restart", { method: "POST" }).catch(() => {});
+      // старый умирает через ~0.5с, новый поднимается ещё через ~1с: поллим /health
+      for (let i = 0; i < 15; i++) {
+        await new Promise((res) => setTimeout(res, 1000));
+        if (await checkHealth()) {
+          restartBtn.disabled = false;
+          return;
+        }
+      }
+      srv.textContent = "не поднялся — запусти вручную (лог: 04-streaming/server.log)";
+      srv.style.color = "#b00020";
+      restartBtn.disabled = false;
+    };
+
+    function setRunning(running) {
+      btn.textContent = running ? "стоп" : "старт";
+    }
+
+    function finish(text) {
       if (es) es.close();
+      es = null;
+      setRunning(false);
+      if (text) count.textContent = text;
+    }
+
+    btn.onclick = () => {
+      // во время генерации кнопка — «стоп»: закрываем стрим
+      // (es.close() отключает автопереподключение EventSource)
+      if (es) { finish("остановлено (стоп)"); return; }
+
       out.textContent = "";
       let tokens = 0;
+      setRunning(true);
+      // «жду первый токен» видно и на холодном старте (модель грузится 5-15с)
+      count.textContent = "жду первый токен…";
 
-      // EventSource: только GET + query string, автопереподключение, без библиотек
-      const params = new URLSearchParams({ prompt: document.getElementById("prompt").value });
+      // EventSource: только GET + query string, без библиотек
+      const t0 = performance.now(); // старт таймера для «ток/с по итогу»
+      const params = new URLSearchParams({
+        prompt: document.getElementById("prompt").value,
+        temperature: temp.value, // сервер принимает 0..2 (Query ge=0, le=2)
+        max_tokens: maxTok.value, // сервер принимает 1..4000 (Query le=4000)
+      });
       es = new EventSource(`http://localhost:8000/stream?${params}`);
 
       es.onmessage = (e) => {
         const msg = JSON.parse(e.data);
-        if (msg.done) { es.close(); return; }
+        if (msg.done) {
+          // реальный счётчик приходит из usage в финальном кадре
+          if (msg.usage) {
+            // ток/с «по итогу»: реальные completion_tokens / всё время от клика до финиша
+            // (включает TTFT и холодный старт — это честный end-to-end throughput)
+            const secs = (performance.now() - t0) / 1000;
+            const tps = secs > 0.05 ? (msg.usage.completion_tokens / secs).toFixed(1) : "—";
+            count.textContent = `${msg.usage.completion_tokens} токенов (реальный счёт от сервера) · ${tps} ток/с`;
+          }
+          finish();
+          return;
+        }
         out.textContent += msg.token; // токены дочищаются в DOM на лету
-        count.textContent = `${++tokens} токенов`;
+        count.textContent = `${++tokens} токенов (по чанкам)`;
       };
-      es.onerror = () => { count.textContent = "ошибка / стрим закрыт"; es.close(); };
+      // стрим оборвался (сервер/сеть): закрываем сами, иначе EventSource переподключится
+      es.onerror = () => { finish("ошибка / стрим закрыт"); checkHealth(); };
     };
   </script>
 </body>

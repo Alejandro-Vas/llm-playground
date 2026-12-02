@@ -22,7 +22,7 @@ def stream_once(client, model: str, prompt: str, stop_after: int | None = None) 
         model=model,
         messages=[{"role": "user", "content": prompt}],
         stream=True,
-        max_tokens=400,
+        max_tokens=1000,
     )
     for chunk in stream:
         if not chunk.choices:
