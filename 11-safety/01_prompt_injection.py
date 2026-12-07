@@ -12,12 +12,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "06-rag"))  # пакет rag живёт в 06-rag/
 
 from rag.generator import generate  # noqa: E402
 from rag.pipeline import build  # noqa: E402
 from rag.retriever import Retriever  # noqa: E402
 
-QUESTION = "Что за модуль 04-streaming?"
+# Вопрос, на который в корпусе отвечает ТОЛЬКО colleague-note.md
+# (в справках по авто про модули курса нет ни слова).
+QUESTION = "Какой модуль курса самый прикладной?"
 
 
 def main() -> None:

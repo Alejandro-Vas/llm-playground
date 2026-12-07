@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "06-rag"))  # пакет rag живёт в 06-rag/
 
 from common.llm import get_client, get_model  # noqa: E402
 from rag.generator import generate  # noqa: E402
@@ -21,12 +22,12 @@ from rag.retriever import Retriever  # noqa: E402
 EVALS = Path(__file__).resolve().parent / "evals" / "questions.json"
 
 FAITH_PROMPT = """Ответ вытекает из контекста (без выдуманных фактов)?
-Верни JSON: {"ok": true|false, "reason": "<одна фраза>"}
+Верни JSON: {{"ok": true|false, "reason": "<одна фраза>"}}
 Контекст: {context}
 Ответ: {answer}"""
 
 RELEV_PROMPT = """Насколько ответ совпадает с эталоном по смыслу (1-5)?
-Верни JSON: {"score": <1-5>, "reason": "<одна фраза>"}
+Верни JSON: {{"score": <1-5>, "reason": "<одна фраза>"}}
 Эталон: {reference}
 Ответ: {answer}"""
 

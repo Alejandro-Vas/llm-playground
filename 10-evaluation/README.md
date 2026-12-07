@@ -29,7 +29,7 @@
 | `01_llm_as_judge.py` | судья: оценки 1-5 + демо смещения позиции |
 | `02_rag_metrics.py` | 10 вопросов по RAG: context recall + faithfulness + relevancy |
 | `03_prompt_regression.py` | регрессионный сют из 5 промпт-тестов для модуля 03 |
-| `evals/questions.json` | 10 вопросов к RAG-модулю с эталонами и keywords |
+| `evals/questions.json` | 10 вопросов к RAG-корпусу (авто) с эталонами и keywords; вопрос 10 неотвечиваемый — ловит выдумки (faith✗) |
 
 ## Запуск
 

@@ -23,12 +23,12 @@
 | 04 | `04-streaming` | SSE, токены «в клиент» | 1 | ✅ |
 | 05 | `05-embeddings` | Эмбеддинги, косинус, «почему RAG работает» | 2. Прикладные проекты | ✅ |
 | 06 | `06-rag` | Полный RAG-пайплайн на своём корпусе (марки авто) + веб-морда | 2 | ✅ |
-| 07 | `07-agents` | ReAct, tool loop | 2 | 📦 |
+| 07 | `07-agents` | ReAct, tool loop | 2 | ✅ |
 | 08 | `08-mcp` | Свой MCP-сервер на TS + минимальный клиент без SDK | 2 | ✅ |
-| 09 | `09-local-inference` | GGUF, квантование, что такое vLLM | 2 | 🔨 |
-| 10 | `10-evaluation` | LLM-as-judge, метрики RAG, промпт-тесты | 3. От игрушки к прода | 📦 |
-| 11 | `11-safety` | Prompt injection, guardrails | 3 | 📦 |
-| 12 | `12-observability` | Tracing, cost, retries, дашборд метрик (опциональный) | 3 | 🔨 |
+| 09 | `09-local-inference` | GGUF, квантование, что такое vLLM | 2 | ✅ |
+| 10 | `10-evaluation` | LLM-as-judge, метрики RAG, промпт-тесты | 3. От игрушки к прода | ✅ |
+| 11 | `11-safety` | Prompt injection, guardrails | 3 | ✅ |
+| 12 | `12-observability` | Tracing, cost, retries, дашборд метрик (опциональный) | 3 | ✅ |
 
 Зависимости: `00 → 01 → 02 → 03 → 04`, `05 → 06 → 10`, `03 → 07 → 11`; `08` опирается на `03`; `09` — независимо; `12` — любой момент.
 

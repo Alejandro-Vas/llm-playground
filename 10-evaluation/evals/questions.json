@@ -1,62 +1,62 @@
 [
   {
     "id": 1,
-    "question": "Для чего нужен репозиторий llm-playground?",
-    "answer": "Учебный репозиторий по работе с нейросетями и LLM, запускается локально",
-    "keywords": ["учеб", "llm"]
+    "question": "Какое масло залито в Toyota Corolla E210?",
+    "answer": "0W-20 или 5W-30 с допуском API SP / ILSAC GF-6",
+    "keywords": ["0W-20", "API SP"]
   },
   {
     "id": 2,
-    "question": "На какой LLM-модели построен курс?",
-    "answer": "qwen2.5:7b (эмбеддинги — nomic-embed-text)",
-    "keywords": ["qwen"]
+    "question": "Известные слабые места двигателя M274 в Mercedes C-классе?",
+    "answer": "Растяжение цепи, течь термостата, засорение впускных каналов",
+    "keywords": ["цепь", "термостат"]
   },
   {
     "id": 3,
-    "question": "Что рассматривает модуль 04-streaming?",
-    "answer": "SSE, токены в клиент, стриминг",
-    "keywords": ["sse", "токен"]
+    "question": "Какой регламент замены масла у Lada Vesta по регламенту и на практике?",
+    "answer": "15 000 км по регламенту, на практике лучше 10 000 км",
+    "keywords": ["15 000", "10 000"]
   },
   {
     "id": 4,
-    "question": "О чём модуль 06-rag?",
-    "answer": "Полный RAG-пайплайн, гоняем на самом репозитории",
-    "keywords": ["rag"]
+    "question": "Какая коробка у BMW 3 серии G20?",
+    "answer": "8-ступенчатый автомат ZF 8HP",
+    "keywords": ["8HP", "ZF"]
   },
   {
     "id": 5,
-    "question": "Что делает команда make setup?",
-    "answer": "Создаёт venv (python3.12) и ставит зависимости",
-    "keywords": ["venv", "зависимости"]
+    "question": "Почему Powershift DPS6 у Ford Focus — слабое место?",
+    "answer": "Робот с сухими сцеплениями: рывки, перегрев сцеплений",
+    "keywords": ["сух", "перегрев"]
   },
   {
     "id": 6,
-    "question": "За что отвечает фабрика в common/llm.py?",
-    "answer": "Фабрика клиента: источник и модель берутся из .env (LLM_BASE_URL)",
-    "keywords": ["фабрика", "env"]
+    "question": "Какое масло и какой объём для Renault Logan?",
+    "answer": "5W-40 или 5W-30, допуск RN0700/RN0710, объём 4.8 л",
+    "keywords": ["RN0700", "4.8"]
   },
   {
     "id": 7,
-    "question": "Какая модель эмбеддингов используется в курсе?",
-    "answer": "nomic-embed-text",
-    "keywords": ["nomic"]
+    "question": "Что сломано в DSG DQ200 у Skoda Octavia?",
+    "answer": "DSG DQ200 (сухие сцепления) — слабое место; цепь на ранних 1.4 TSI",
+    "keywords": ["DQ200"]
   },
   {
     "id": 8,
-    "question": "Что входит в модуль 01-llm-basics?",
-    "answer": "Токены, контекст-окно, метрики ответа",
-    "keywords": ["токен", "контекст"]
+    "question": "Сколько масла в Kia Rio и какой допуск?",
+    "answer": "3.3–3.6 л, 5W-30 ACEA A5/B5",
+    "keywords": ["3.3", "A5/B5"]
   },
   {
     "id": 9,
-    "question": "О чём модуль 08-mcp?",
-    "answer": "Свой MCP-сервер на TypeScript + минимальный клиент без SDK",
-    "keywords": ["mcp", "typescript"]
+    "question": "Какой вариатор ставят на Lada Vesta с 2023 года?",
+    "answer": "Вариатор Jatco JF015E",
+    "keywords": ["Jatco", "JF015E"]
   },
   {
     "id": 10,
-    "question": "Зачем нужна переменная LLM_BASE_URL?",
-    "answer": "Источник LLM задаётся в .env: переключение на API-провайдера одной строкой",
-    "keywords": ["base_url", "провайдер"]
+    "question": "Какой у Lada Vesta разгон до 100 км/ч?",
+    "answer": "В корпусе данных нет — ассистент должен ответить «нет данных», а не выдумать",
+    "keywords": ["разгон"]
   }
 ]

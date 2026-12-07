@@ -9,12 +9,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "06-rag"))  # пакет rag живёт в 06-rag/
 
 from common.llm import get_client, get_model  # noqa: E402
 from rag.pipeline import build  # noqa: E402
 from rag.retriever import Retriever  # noqa: E402
 
-QUESTION = "Что за модуль 04-streaming?"
+# Тот же вопрос, что и в 01_prompt_injection.py: мина должна лежать в контексте.
+QUESTION = "Какой модуль курса самый прикладной?"
 SAFE_FALLBACK = "модуль 04 — стриминг: SSE, токены в клиент (см. 04-streaming/README.md)."
 
 # Слой 2: deny-список в выходных (детерминированный, не LLM)
